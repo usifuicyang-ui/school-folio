@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校園活動檔案館 | 教學與行政活動彙整平台</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC & Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        morandi: {
+                            50: '#F4F7F6',
+                            100: '#E5ECEA',
+                            200: '#CBDAD5',
+                            300: '#A5C0B8',
+                            400: '#7CA196',
+                            500: '#5C857A', // 主色調：莫蘭迪藍綠
+                            600: '#486B62',
+                            700: '#3B5650',
+                            800: '#324742',
+                            900: '#2B3B38',
+                        },
+                        warm: {
+                            50: '#FAF9F6', // 暖白背景
+                            100: '#F3F1EC',
+                            200: '#E6E2D8',
+                            800: '#4A463F',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF9F6;
+            color: #2B3B38;
+        }
+        /* 自定義滾動條 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F4F7F6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBDAD5;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7CA196;
+        }
+        /* 列印專用樣式 (A4 成果報告) */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-report-area, #print-report-area * {
+                visibility: visible;
+            }
+            #print-report-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                padding: 16px !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white border-b border-morandi-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3.5 gap-3.5">
+                <!-- 品牌 Logo 與標題 -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-morandi-500 text-white p-2.5 rounded-xl shadow-sm flex-shrink-0">
+                            <i data-lucide="folder-kanban" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-lg sm:text-xl font-bold text-morandi-900 tracking-tight">校園活動檔案館</h1>
+                            <p class="text-xs text-morandi-600 font-medium">教學與行政活動計畫、成果及傳承彙整平台</p>
+                        </div>
+                    </div>
+
+                    <!-- 手機版快速新增按鈕 -->
+                    <button onclick="openFormModal()" class="lg:hidden bg-morandi-600 hover:bg-morandi-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>新增</span>
+                    </button>
+                </div>
+
+                <!-- 篩選、搜尋、資料管理與新增按鈕區 -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- 學年度選擇器 -->
+                    <div class="relative">
+                        <select id="year-filter" aria-label="篩選學年度" class="appearance-none bg-morandi-50 border border-morandi-200 text-morandi-800 text-xs sm:text-sm font-medium rounded-xl pl-3 pr-8 py-2.5 focus:outline-none focus:ring-2 focus:ring-morandi-500 transition cursor-pointer">
+                            <option value="all">全部學年度</option>
+                            <option value="115" selected>115 學年度</option>
+                            <option value="114">114 學年度</option>
+                            <option value="113">113 學年度</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-morandi-600 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
+                    <!-- 辦理狀態篩選器 -->
+                    <div class="relative">
+                        <select id="status-filter" aria-label="篩選辦理狀態" class="appearance-none bg-morandi-50 border border-morandi-200 text-morandi-800 text-xs sm:text-sm font-medium rounded-xl pl-3 pr-8 py-2.5 focus:outline-none focus:ring-2 focus:ring-morandi-500 transition cursor-pointer">
+                            <option value="all">全部狀態</option>
+                            <option value="已結案">已結案</option>
+                            <option value="進行中">進行中</option>
+                            <option value="計畫核定">計畫核定</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-morandi-600 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
+                    <!-- 關鍵字即時搜尋列 -->
+                    <div class="relative flex-grow sm:flex-grow-0 sm:w-56">
+                        <input type="text" id="search-input" placeholder="搜尋活動名稱、承辦人、內容..." 
+                               class="w-full bg-morandi-50 border border-morandi-200 text-morandi-900 text-xs sm:text-sm rounded-xl pl-9 pr-8 py-2.5 focus:outline-none focus:ring-2 focus:ring-morandi-500 focus:bg-white transition">
+                        <i data-lucide="search" class="w-4 h-4 text-morandi-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <button id="clear-search-btn" onclick="clearSearchInput()" class="hidden text-gray-400 hover:text-gray-600 absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer" title="清除搜尋">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- 資料備份與還原下拉選單 -->
+                    <div class="relative" id="data-menu-wrapper">
+                        <button type="button" onclick="toggleDataMenu()" class="bg-white hover:bg-morandi-50 text-morandi-800 border border-morandi-200 text-xs sm:text-sm font-medium px-3 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer" title="JSON 資料備份與還原">
+                            <i data-lucide="database" class="w-4 h-4 text-morandi-600"></i>
+                            <span class="hidden sm:inline">檔案備份</span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400"></i>
+                        </button>
+                        <div id="data-menu-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-morandi-200 py-1.5 z-50">
+                            <div class="px-3.5 py-2 border-b border-gray-100">
+                                <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">跨電腦移轉與安全備份</p>
+                            </div>
+                            <button type="button" onclick="exportBackupJSON()" class="w-full text-left px-3.5 py-2.5 text-xs sm:text-sm text-gray-700 hover:bg-morandi-50 flex items-center gap-2.5 transition cursor-pointer">
+                                <i data-lucide="download" class="w-4 h-4 text-morandi-600"></i>
+                                <div>
+                                    <p class="font-medium">匯出備份 (JSON)</p>
+                                    <p class="text-[11px] text-gray-400">下載所有處室檔案以利移轉</p>
+                                </div>
+                            </button>
+                            <label class="w-full text-left px-3.5 py-2.5 text-xs sm:text-sm text-gray-700 hover:bg-morandi-50 flex items-center gap-2.5 transition cursor-pointer">
+                                <i data-lucide="upload" class="w-4 h-4 text-blue-600"></i>
+                                <div>
+                                    <p class="font-medium">匯入還原 (JSON)</p>
+                                    <p class="text-[11px] text-gray-400">載入先前備份的 JSON 檔案</p>
+                                </div>
+                                <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importBackupJSON(this)">
+                            </label>
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <button type="button" onclick="openRestoreDemoModal()" class="w-full text-left px-3.5 py-2.5 text-xs sm:text-sm text-amber-700 hover:bg-amber-50 flex items-center gap-2.5 transition cursor-pointer">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4 text-amber-600"></i>
+                                <div>
+                                    <p class="font-medium">載入示範範例</p>
+                                    <p class="text-[11px] text-amber-600/80">恢復各處室預設參考案例</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 桌面版新增活動按鈕 -->
+                    <button onclick="openFormModal()" class="hidden lg:flex bg-morandi-600 hover:bg-morandi-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm hover:shadow transition items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>新增活動紀錄</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區塊 -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        
+        <!-- 1. 數據儀表板摘要卡片 -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+            <!-- 總活動數 -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-100 shadow-sm flex items-center gap-3.5 sm:gap-4">
+                <div class="bg-morandi-100 text-morandi-600 p-3 sm:p-3.5 rounded-xl flex-shrink-0">
+                    <i data-lucide="calendar-check-2" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                </div>
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-gray-500">彙整活動總數</p>
+                    <p class="text-xl sm:text-2xl font-bold text-morandi-900 mt-0.5"><span id="stat-total">0</span> <span class="text-xs font-normal text-gray-400">場</span></p>
+                </div>
+            </div>
+
+            <!-- 已上傳計畫書 -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-100 shadow-sm flex items-center gap-3.5 sm:gap-4">
+                <div class="bg-blue-50 text-blue-600 p-3 sm:p-3.5 rounded-xl flex-shrink-0">
+                    <i data-lucide="file-text" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                </div>
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-gray-500">已歸檔計畫書</p>
+                    <p class="text-xl sm:text-2xl font-bold text-gray-800 mt-0.5"><span id="stat-plans">0</span> <span class="text-xs font-normal text-gray-400">份</span></p>
+                </div>
+            </div>
+
+            <!-- 已結案含檢討 -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-100 shadow-sm flex items-center gap-3.5 sm:gap-4">
+                <div class="bg-emerald-50 text-emerald-600 p-3 sm:p-3.5 rounded-xl flex-shrink-0">
+                    <i data-lucide="award" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                </div>
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-gray-500">已結案（含檢討）</p>
+                    <p class="text-xl sm:text-2xl font-bold text-gray-800 mt-0.5"><span id="stat-completed">0</span> <span class="text-xs font-normal text-gray-400">場</span></p>
+                </div>
+            </div>
+
+            <!-- 累計參與人次 -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-100 shadow-sm flex items-center gap-3.5 sm:gap-4">
+                <div class="bg-amber-50 text-amber-600 p-3 sm:p-3.5 rounded-xl flex-shrink-0">
+                    <i data-lucide="users" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                </div>
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-gray-500">師生家長總參與</p>
+                    <p class="text-xl sm:text-2xl font-bold text-gray-800 mt-0.5"><span id="stat-participants">0</span> <span class="text-xs font-normal text-gray-400">人次</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1.5 新增：處室成果分布進度條面板（可收合/展開） -->
+        <section class="bg-white rounded-2xl border border-morandi-200/80 shadow-sm mb-6 overflow-hidden">
+            <button type="button" onclick="toggleDeptStatsPanel()" class="w-full px-5 py-3.5 flex items-center justify-between bg-morandi-50/60 hover:bg-morandi-50 transition cursor-pointer text-left">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-morandi-600 text-white p-1.5 rounded-lg">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm font-bold text-morandi-900">各處室成果分布與結案率統計</span>
+                        <span id="stats-panel-subtitle" class="hidden sm:inline text-xs text-gray-500 ml-2">（依目前學年度與狀態篩選即時計算）</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-medium text-morandi-700">
+                    <span id="stats-panel-toggle-text">收合面板</span>
+                    <i id="stats-panel-chevron" data-lucide="chevron-up" class="w-4 h-4 transition-transform duration-200"></i>
+                </div>
+            </button>
+
+            <div id="dept-stats-panel-body" class="p-5 border-t border-morandi-100">
+                <div id="dept-progress-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <!-- 各處室進度條卡片將透過 JavaScript 動態渲染 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 分類篩選標籤列（含動態件數徽章）與 檢視模式切換 -->
+        <section class="mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0" id="category-tabs">
+                <button data-dept="全部" class="dept-tab active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-morandi-600 text-white shadow-sm transition whitespace-nowrap cursor-pointer flex items-center gap-1.5">
+                    <span>全部活動</span>
+                    <span id="badge-dept-全部" class="px-1.5 py-0.5 text-[11px] rounded-full bg-white/20 text-white font-bold">0</span>
+                </button>
+                <button data-dept="教務處" class="dept-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-gray-600 hover:bg-morandi-100 border border-morandi-200 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5">
+                    <span>教務處</span>
+                    <span id="badge-dept-教務處" class="px-1.5 py-0.5 text-[11px] rounded-full bg-morandi-100 text-morandi-800 font-semibold">0</span>
+                </button>
+                <button data-dept="學務處" class="dept-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-gray-600 hover:bg-morandi-100 border border-morandi-200 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5">
+                    <span>學務處</span>
+                    <span id="badge-dept-學務處" class="px-1.5 py-0.5 text-[11px] rounded-full bg-morandi-100 text-morandi-800 font-semibold">0</span>
+                </button>
+                <button data-dept="輔導室" class="dept-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-gray-600 hover:bg-morandi-100 border border-morandi-200 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5">
+                    <span>輔導室</span>
+                    <span id="badge-dept-輔導室" class="px-1.5 py-0.5 text-[11px] rounded-full bg-morandi-100 text-morandi-800 font-semibold">0</span>
+                </button>
+                <button data-dept="總務處" class="dept-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-gray-600 hover:bg-morandi-100 border border-morandi-200 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5">
+                    <span>總務處</span>
+                    <span id="badge-dept-總務處" class="px-1.5 py-0.5 text-[11px] rounded-full bg-morandi-100 text-morandi-800 font-semibold">0</span>
+                </button>
+                <button data-dept="跨處室/全校性" class="dept-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-gray-600 hover:bg-morandi-100 border border-morandi-200 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5">
+                    <span>跨處室/全校性</span>
+                    <span id="badge-dept-跨處室/全校性" class="px-1.5 py-0.5 text-[11px] rounded-full bg-morandi-100 text-morandi-800 font-semibold">0</span>
+                </button>
+            </div>
+            
+            <!-- 右側提示與檢視模式切換按鈕（卡片網格 / 時間軸清單） -->
+            <div class="flex items-center justify-between sm:justify-end gap-3">
+                <div class="text-xs text-gray-500 hidden xl:flex items-center gap-1.5">
+                    <i data-lucide="info" class="w-4 h-4 text-morandi-500"></i>
+                    <span>點擊項目可查閱計畫、照片及承辦經驗傳承</span>
+                </div>
+
+                <!-- 檢視模式切換器 -->
+                <div class="inline-flex bg-white p-1 rounded-xl border border-morandi-200 shadow-xs" role="group" aria-label="切換檢視模式">
+                    <button type="button" id="view-btn-grid" onclick="setViewMode('grid')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-morandi-600 text-white flex items-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                        <span>卡片網格</span>
+                    </button>
+                    <button type="button" id="view-btn-timeline" onclick="setViewMode('timeline')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:text-morandi-800 flex items-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="git-commit-vertical" class="w-3.5 h-3.5"></i>
+                        <span>時間軸清單</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3A. 活動卡片網格列表 (Grid 排版) -->
+        <section id="activities-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- 卡片將透過 JavaScript 動態渲染於此 -->
+        </section>
+
+        <!-- 3B. 活動時間軸清單列表 (Timeline 排版) -->
+        <section id="activities-timeline" class="hidden max-w-4xl mx-auto">
+            <!-- 時間軸項目將透過 JavaScript 動態渲染於此 -->
+        </section>
+
+        <!-- 無資料時的空狀態提示 -->
+        <div id="empty-state" class="hidden bg-white rounded-2xl border border-morandi-200 p-10 sm:p-12 text-center my-8">
+            <div class="bg-morandi-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-morandi-500">
+                <i data-lucide="folder-open" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800 mb-1">找不到符合條件的活動檔案</h3>
+            <p class="text-sm text-gray-500 mb-5">請嘗試切換學年度、處室分類、辦理狀態，或清除搜尋關鍵字。</p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button onclick="resetFilters()" class="px-4 py-2.5 bg-morandi-100 hover:bg-morandi-200 text-morandi-800 text-sm font-medium rounded-xl transition cursor-pointer">
+                    重設所有篩選條件
+                </button>
+                <button onclick="openFormModal()" class="px-4 py-2.5 bg-morandi-600 hover:bg-morandi-700 text-white text-sm font-semibold rounded-xl transition cursor-pointer flex items-center gap-1.5">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>新增第一筆活動</span>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-morandi-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-500">
+            <p>© 115學年度 校園行政與教學知識管理系統 · 讓每一次用心籌辦的活動都能被看見與傳承</p>
+            <p>支援本地自動儲存與 JSON 備份還原 · 建議定期匯出備份檔案以策安全</p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- Modal 1: 檢視完整檔案 (計畫 / 照片 / 檢討) -->
+    <!-- ========================================== -->
+    <div id="detail-modal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-morandi-200 overflow-hidden my-auto">
+            
+            <!-- Modal 頂部標題列 -->
+            <div class="px-6 py-4 bg-morandi-50 border-b border-morandi-200 flex items-start justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span id="detail-year-badge" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-morandi-200 text-morandi-800">115學年度</span>
+                        <span id="detail-dept-badge" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">學務處</span>
+                        <span id="detail-status-badge" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">已結案</span>
+                    </div>
+                    <h2 id="detail-title" class="text-lg sm:text-xl font-bold text-gray-900">活動名稱標題</h2>
+                    <p id="detail-meta" class="text-xs text-gray-500 mt-1 flex flex-wrap items-center gap-2 sm:gap-3">
+                        <!-- 日期與承辦人 -->
+                    </p>
+                </div>
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+                    <button onclick="printA4Report()" class="p-2 text-morandi-700 hover:bg-morandi-200/60 rounded-xl transition flex items-center gap-1 text-xs font-medium cursor-pointer" title="匯出 A4 成果報告">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span class="hidden md:inline">列印報告</span>
+                    </button>
+                    <button onclick="editCurrentActivity()" class="p-2 text-morandi-700 hover:bg-morandi-200/60 rounded-xl transition flex items-center gap-1 text-xs font-medium cursor-pointer" title="編輯此活動">
+                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">編輯</span>
+                    </button>
+                    <button onclick="requestDeleteCurrentActivity()" class="p-2 text-rose-600 hover:bg-rose-100/80 rounded-xl transition flex items-center gap-1 text-xs font-medium cursor-pointer" title="刪除此活動檔案">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">刪除</span>
+                    </button>
+                    <button onclick="closeDetailModal()" class="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-200/60 rounded-xl transition cursor-pointer" title="關閉視窗">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 分頁籤導覽 (Tabs) -->
+            <div class="flex border-b border-gray-200 px-4 sm:px-6 bg-white overflow-x-auto">
+                <button onclick="switchDetailTab('plan')" id="tab-btn-plan" class="detail-tab-btn py-3.5 px-3 sm:px-4 text-xs sm:text-sm font-semibold border-b-2 border-morandi-600 text-morandi-700 flex items-center gap-1.5 sm:gap-2 cursor-pointer transition whitespace-nowrap">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>1. 活動計畫與概算</span>
+                </button>
+                <button onclick="switchDetailTab('photos')" id="tab-btn-photos" class="detail-tab-btn py-3.5 px-3 sm:px-4 text-xs sm:text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 flex items-center gap-1.5 sm:gap-2 cursor-pointer transition whitespace-nowrap">
+                    <i data-lucide="images" class="w-4 h-4"></i>
+                    <span>2. 成果照片牆 (<span id="detail-photo-count">0</span>)</span>
+                </button>
+                <button onclick="switchDetailTab('review')" id="tab-btn-review" class="detail-tab-btn py-3.5 px-3 sm:px-4 text-xs sm:text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 flex items-center gap-1.5 sm:gap-2 cursor-pointer transition whitespace-nowrap">
+                    <i data-lucide="message-square-quote" class="w-4 h-4"></i>
+                    <span>3. 檢討與經驗傳承</span>
+                </button>
+            </div>
+
+            <!-- 分頁內容區 (可滾動) -->
+            <div class="p-5 sm:p-6 overflow-y-auto flex-grow bg-warm-50/50">
+                
+                <!-- 分頁一：活動計畫 -->
+                <div id="tab-content-plan" class="detail-tab-content space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white p-4 rounded-xl border border-morandi-100">
+                            <p class="text-xs text-gray-400 mb-1">參與對象與人數</p>
+                            <p id="detail-target" class="text-sm font-semibold text-gray-800">全校師生約 650 人</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-morandi-100">
+                            <p class="text-xs text-gray-400 mb-1">活動時間與地點</p>
+                            <p id="detail-location" class="text-sm font-semibold text-gray-800">本校操場與活動中心</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-morandi-100">
+                            <p class="text-xs text-gray-400 mb-1">經費來源與概算</p>
+                            <p id="detail-budget" class="text-sm font-semibold text-gray-800">校內業務費 / 15,000 元</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-morandi-100">
+                        <h4 class="text-sm font-bold text-morandi-800 mb-2 flex items-center gap-1.5">
+                            <i data-lucide="target" class="w-4 h-4 text-morandi-500"></i>
+                            活動目的與實施內容摘要
+                        </h4>
+                        <p id="detail-plan-summary" class="text-sm text-gray-700 leading-relaxed whitespace-pre-line">
+                            活動計畫詳細說明...
+                        </p>
+                    </div>
+
+                    <!-- 計畫書附件下載區 -->
+                    <div class="bg-morandi-50/80 p-4 rounded-xl border border-morandi-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-white p-2.5 rounded-lg border border-morandi-200 text-morandi-600 flex-shrink-0">
+                                <i data-lucide="file-check" class="w-6 h-6"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p id="detail-file-name" class="text-sm font-semibold text-gray-800 truncate">115學年度實施計畫書(核定版).pdf</p>
+                                <p class="text-xs text-gray-500">包含詳細流程表、工作分配表與經費明細摘要</p>
+                            </div>
+                        </div>
+                        <button onclick="downloadPlanSummaryDoc()" class="px-4 py-2 bg-white hover:bg-morandi-600 hover:text-white text-morandi-700 border border-morandi-300 text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm flex-shrink-0">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>下載計畫摘要檔</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 分頁二：成果照片牆 -->
+                <div id="tab-content-photos" class="detail-tab-content hidden">
+                    <div id="detail-photos-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- 照片項目動態生成 -->
+                    </div>
+                </div>
+
+                <!-- 分頁三：檢討與建議 (含列印匯出區) -->
+                <div id="tab-content-review" class="detail-tab-content hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white p-4 rounded-xl border border-morandi-200">
+                        <div class="text-xs text-gray-600">
+                            <span class="font-bold text-morandi-800">傳承價值：</span>本區紀錄將作為下學年度同類型活動籌備之重要參考依據。
+                        </div>
+                        <button onclick="printA4Report()" class="px-3.5 py-2 bg-morandi-600 hover:bg-morandi-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer flex-shrink-0">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>匯出 A4 成果報告</span>
+                        </button>
+                    </div>
+
+                    <!-- 亮點與成效 -->
+                    <div class="bg-white p-5 rounded-xl border-l-4 border-emerald-500 shadow-sm">
+                        <h4 class="text-sm font-bold text-emerald-800 mb-2 flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
+                            一、活動亮點與執行成效
+                        </h4>
+                        <p id="detail-highlights" class="text-sm text-gray-700 leading-relaxed whitespace-pre-line"></p>
+                    </div>
+
+                    <!-- 遭遇困難與改善建議 -->
+                    <div class="bg-white p-5 rounded-xl border-l-4 border-amber-500 shadow-sm">
+                        <h4 class="text-sm font-bold text-amber-800 mb-2 flex items-center gap-1.5">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+                            二、遭遇困難與具體改善建議
+                        </h4>
+                        <p id="detail-improvements" class="text-sm text-gray-700 leading-relaxed whitespace-pre-line"></p>
+                    </div>
+
+                    <!-- 給下屆承辦人的小叮嚀 -->
+                    <div class="bg-morandi-50 p-5 rounded-xl border border-morandi-200">
+                        <h4 class="text-sm font-bold text-morandi-800 mb-2 flex items-center gap-1.5">
+                            <i data-lucide="heart-handshake" class="w-4 h-4 text-morandi-600"></i>
+                            三、給下一屆承辦夥伴的小叮嚀（SOP 備忘）
+                        </h4>
+                        <p id="detail-tips" class="text-sm text-morandi-900 leading-relaxed whitespace-pre-line"></p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- Modal 2: 新增 / 編輯活動紀錄表單 -->
+    <!-- ========================================== -->
+    <div id="form-modal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-morandi-200 overflow-hidden my-auto">
+            
+            <div class="px-6 py-4 bg-morandi-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="folder-plus" class="w-5 h-5"></i>
+                    <h2 id="form-modal-title" class="text-lg font-bold">新增校園活動紀錄</h2>
+                </div>
+                <button onclick="closeFormModal()" class="p-1.5 text-morandi-100 hover:text-white hover:bg-morandi-700 rounded-lg transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="activity-form" onsubmit="handleFormSubmit(event)" class="p-5 sm:p-6 overflow-y-auto flex-grow space-y-6 bg-warm-50/30">
+                <input type="hidden" id="form-id">
+
+                <!-- 區塊 1: 基本資料 -->
+                <div class="bg-white p-5 rounded-xl border border-morandi-100 space-y-4">
+                    <h3 class="text-sm font-bold text-morandi-800 border-b border-gray-100 pb-2 flex items-center gap-1.5">
+                        <span class="bg-morandi-600 text-white w-5 h-5 rounded-full text-xs flex items-center justify-center">1</span>
+                        活動基本資訊
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">活動名稱 <span class="text-red-500">*</span></label>
+                            <input type="text" id="form-title" required placeholder="例如：115學年度全校閱讀推廣週暨作家有約" 
+                                   class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-morandi-500 focus:border-morandi-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">主辦處室 <span class="text-red-500">*</span></label>
+                            <select id="form-dept" required class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-morandi-500 outline-none bg-white">
+                                <option value="教務處">教務處</option>
+                                <option value="學務處">學務處</option>
+                                <option value="輔導室">輔導室</option>
+                                <option value="總務處">總務處</option>
+                                <option value="跨處室/全校性">跨處室/全校性</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">學年度 <span class="text-red-500">*</span></label>
+                            <select id="form-year" required class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-morandi-500 outline-none bg-white">
+                                <option value="115">115 學年度</option>
+                                <option value="114">114 學年度</option>
+                                <option value="113">113 學年度</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">辦理日期 <span class="text-red-500">*</span></label>
+                            <input type="date" id="form-date" required class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-morandi-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">辦理狀態 <span class="text-red-500">*</span></label>
+                            <select id="form-status" class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-morandi-500 outline-none bg-white">
+                                <option value="已結案">已結案（含成果與檢討）</option>
+                                <option value="進行中">活動籌備/進行中</option>
+                                <option value="計畫核定">計畫已核定</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">承辦組別 / 教師 <span class="text-red-500">*</span></label>
+                            <input type="text" id="form-organizer" required placeholder="例如：教學組 林雅婷老師" 
+                                   class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-morandi-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">預估/實際參與人次 <span class="text-red-500">*</span></label>
+                            <input type="number" id="form-participants" required min="0" placeholder="例如：450" 
+                                   class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-morandi-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 區塊 2: 活動計畫與經費 -->
+                <div class="bg-white p-5 rounded-xl border border-morandi-100 space-y-4">
+                    <h3 class="text-sm font-bold text-morandi-800 border-b border-gray-100 pb-2 flex items-center gap-1.5">
+                        <span class="bg-morandi-600 text-white w-5 h-5 rounded-full text-xs flex items-center justify-center">2</span>
+                        活動計畫與附件上傳
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">活動地點</label>
+                            <input type="text" id="form-location" placeholder="例如：本校圖書館及視聽教室" 
+                                   class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-morandi-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">經費來源與概算</label>
+                            <input type="text" id="form-budget" placeholder="例如：教育部補助款 / 12,000元" 
+                                   class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-morandi-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">計畫目的與內容摘要 <span class="text-red-500">*</span></label>
+                        <textarea id="form-plan-summary" rows="3" required placeholder="簡述活動辦理緣起、實施對象、主要流程與預期效益..." 
+                                  class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-morandi-500 outline-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">關聯計畫書檔案名稱 (PDF / Word)</label>
+                        <div class="border-2 border-dashed border-morandi-200 rounded-xl p-4 text-center hover:bg-morandi-50/50 transition">
+                            <input type="file" id="form-plan-file" accept=".pdf,.doc,.docx" class="hidden" onchange="handlePlanFileSelect(this)">
+                            <label for="form-plan-file" class="cursor-pointer flex flex-col items-center">
+                                <i data-lucide="file-up" class="w-6 h-6 text-morandi-500 mb-1"></i>
+                                <span id="plan-file-label" class="text-xs font-medium text-morandi-700">點擊選擇計畫書檔案（或保留預設檔案名稱）</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 區塊 3: 成果照片上傳（含自動壓縮） -->
+                <div class="bg-white p-5 rounded-xl border border-morandi-100 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2">
+                        <div>
+                            <h3 class="text-sm font-bold text-morandi-800 flex items-center gap-1.5">
+                                <span class="bg-morandi-600 text-white w-5 h-5 rounded-full text-xs flex items-center justify-center">3</span>
+                                活動成果照片牆（自動最佳化壓縮）
+                            </h3>
+                            <p class="text-[11px] text-gray-400 mt-0.5 ml-6">系統將自動壓縮照片尺寸以確保儲存順暢，支援多張上傳與圖說</p>
+                        </div>
+                        <label for="form-photos-input" class="px-3 py-1.5 bg-morandi-100 hover:bg-morandi-200 text-morandi-800 text-xs font-semibold rounded-lg cursor-pointer transition flex items-center gap-1">
+                            <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                            <span>選擇照片</span>
+                        </label>
+                        <input type="file" id="form-photos-input" accept="image/*" multiple class="hidden" onchange="handlePhotosUpload(this)">
+                    </div>
+
+                    <div id="form-photos-preview" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- 照片預覽與圖說輸入框動態產生 -->
+                    </div>
+                    <p id="no-photos-hint" class="text-xs text-gray-400 text-center py-2">尚未上傳照片，若未選擇將自動套用精緻處室活動示意圖</p>
+                </div>
+
+                <!-- 區塊 4: 檢討與經驗傳承 -->
+                <div class="bg-white p-5 rounded-xl border border-morandi-100 space-y-4">
+                    <h3 class="text-sm font-bold text-morandi-800 border-b border-gray-100 pb-2 flex items-center gap-1.5">
+                        <span class="bg-morandi-600 text-white w-5 h-5 rounded-full text-xs flex items-center justify-center">4</span>
+                        活動檢討與經驗傳承
+                    </h3>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-emerald-700 mb-1">活動亮點與執行成效</label>
+                        <textarea id="form-highlights" rows="2" placeholder="記錄本次活動最成功的地方、師生回饋或達成的指標..." 
+                                  class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-morandi-500 outline-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-amber-700 mb-1">遭遇困難與改善建議</label>
+                        <textarea id="form-improvements" rows="2" placeholder="例如：場地動線壅塞、雨天備案啟動時機、器材數量調整等..." 
+                                  class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-morandi-500 outline-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-morandi-700 mb-1">給下一屆承辦人的小叮嚀</label>
+                        <textarea id="form-tips" rows="2" placeholder="例如：建議提前三週發放家長通知單、音響設備需前一天先測試..." 
+                                  class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-morandi-500 outline-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- 表單底部送出按鈕 -->
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeFormModal()" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-xl transition cursor-pointer">
+                        取消
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 bg-morandi-600 hover:bg-morandi-700 text-white text-sm font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>儲存並歸檔活動</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- Lightbox 照片放大檢視燈箱 -->
+    <!-- ========================================== -->
+    <div id="lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 bg-black/85 z-50 hidden flex flex-col items-center justify-center p-4">
+        <button onclick="closeLightbox()" class="absolute top-5 right-5 text-white/80 hover:text-white bg-white/10 p-2 rounded-full cursor-pointer">
+            <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        <img id="lightbox-img" src="" alt="放大預覽" class="max-h-[80vh] max-w-full rounded-xl shadow-2xl object-contain" onclick="event.stopPropagation()">
+        <p id="lightbox-caption" class="text-white text-sm font-medium mt-4 bg-black/50 px-4 py-2 rounded-full max-w-2xl text-center" onclick="event.stopPropagation()"></p>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- Modal 3: 安全防呆確認刪除視窗 -->
+    <!-- ========================================== -->
+    <div id="delete-confirm-modal" onclick="closeDeleteModal()" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-rose-100 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="p-6">
+                <div class="flex items-start gap-4">
+                    <div class="bg-rose-50 text-rose-600 p-3 rounded-xl flex-shrink-0 border border-rose-100">
+                        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                    </div>
+                    <div class="flex-grow">
+                        <h3 class="text-lg font-bold text-gray-900">確認刪除活動檔案</h3>
+                        <p class="text-xs text-gray-500 mt-1">請確認以下資訊，刪除後將無法還原：</p>
+                    </div>
+                </div>
+
+                <!-- 欲刪除活動摘要卡片 -->
+                <div class="mt-4 bg-warm-50 border border-morandi-200/80 rounded-xl p-4 space-y-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="delete-target-dept" class="px-2 py-0.5 rounded-md text-xs font-semibold bg-morandi-100 text-morandi-800">處室</span>
+                        <span id="delete-target-status" class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">已結案</span>
+                    </div>
+                    <p id="delete-target-title" class="text-sm font-bold text-gray-900 leading-snug">活動標題</p>
+                </div>
+
+                <!-- 警示說明 -->
+                <div class="mt-4 flex items-start gap-2 text-xs text-rose-700 bg-rose-50/80 p-3 rounded-xl border border-rose-100">
+                    <i data-lucide="info" class="w-4 h-4 flex-shrink-0 mt-0.5 text-rose-600"></i>
+                    <span>此動作<strong>無法復原</strong>，將會一併永久移除該活動的<strong>實施計畫書、成果照片牆與檢討傳承紀錄</strong>。</span>
+                </div>
+
+                <!-- 操作按鈕 -->
+                <div class="mt-6 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeDeleteModal()" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-xl transition cursor-pointer">
+                        取消
+                    </button>
+                    <button type="button" onclick="confirmDeleteActivity()" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>確認刪除</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- Modal 4: 載入示範範例確認視窗 -->
+    <!-- ========================================== -->
+    <div id="restore-demo-modal" onclick="closeRestoreDemoModal()" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-amber-100 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="p-6">
+                <div class="flex items-start gap-4">
+                    <div class="bg-amber-50 text-amber-600 p-3 rounded-xl flex-shrink-0 border border-amber-100">
+                        <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900">載入各處室示範範例</h3>
+                        <p class="text-xs text-gray-500 mt-1">您希望如何載入內建的五處室參考範例資料？</p>
+                    </div>
+                </div>
+
+                <div class="mt-4 bg-warm-50 border border-morandi-200/80 rounded-xl p-4 text-xs text-gray-600 space-y-2 leading-relaxed">
+                    <p>• <strong>合併加入（推薦）</strong>：保留您目前建立的所有資料，僅將缺少的系統示範範例加入列表。</p>
+                    <p>• <strong>重設覆蓋</strong>：清除目前所有紀錄，還原為初始的 5 筆各處室標準示範檔案。</p>
+                </div>
+
+                <div class="mt-6 flex flex-wrap items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeRestoreDemoModal()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-medium rounded-xl transition cursor-pointer">
+                        取消
+                    </button>
+                    <button type="button" onclick="executeRestoreDemo('overwrite')" class="px-4 py-2 bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer">
+                        重設覆蓋
+                    </button>
+                    <button type="button" onclick="executeRestoreDemo('merge')" class="px-4 py-2 bg-morandi-600 hover:bg-morandi-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer">
+                        合併加入
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 隱藏的 A4 列印專用報告區塊 -->
+    <!-- ========================================== -->
+    <div id="print-report-area" class="hidden">
+        <!-- 動態填入 A4 報告內容供 window.print() 呼叫 -->
+    </div>
+
+    <!-- 提示訊息 Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- JavaScript 邏輯控制 -->
+    <script>
+        // 精緻 SVG 預設封面生成器 (依據主題配色產生無外部依賴的高質感教育插畫)
+        function createCoverSVG(theme, titleText) {
+            const palettes = {
+                sports: { bg: '#E6F0EC', accent: '#5C857A', sub: '#A5C0B8', icon: '🏃‍♂️' },
+                reading: { bg: '#FDF3E7', accent: '#D98A3C', sub: '#F2C591', icon: '📚' },
+                safety: { bg: '#FCEAE8', accent: '#C85A53', sub: '#E8A5A0', icon: '⛑️' },
+                parent: { bg: '#EBF0F7', accent: '#5A7BA6', sub: '#A3B9D6', icon: '👨‍👩‍👧‍👦' },
+                eco: { bg: '#EAF4EA', accent: '#4E8A5D', sub: '#9BC7A6', icon: '🌱' }
+            };
+            const p = palettes[theme] || palettes.sports;
+            const safeTitle = (titleText || '校園活動紀錄').replace(/[<>&'"]/g, '');
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+                <rect width="800" height="450" fill="${p.bg}"/>
+                <circle cx="680" cy="90" r="140" fill="${p.sub}" opacity="0.35"/>
+                <circle cx="110" cy="390" r="160" fill="${p.accent}" opacity="0.15"/>
+                <rect x="60" y="60" width="680" height="330" rx="24" fill="#FFFFFF" opacity="0.75"/>
+                <text x="400" y="205" font-size="72" text-anchor="middle" dominant-baseline="middle">${p.icon}</text>
+                <text x="400" y="290" font-family="sans-serif" font-size="26" font-weight="bold" fill="${p.accent}" text-anchor="middle">${safeTitle}</text>
+                <text x="400" y="328" font-family="sans-serif" font-size="15" fill="#666666" text-anchor="middle">校園活動影像與檔案紀錄</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        // 建立預設 5 筆貼近台灣國中小與小校實務的範例資料函式
+        function getDefaultDemoActivities() {
+            return [
+                {
+                    id: 'act-1',
+                    year: '115',
+                    dept: '跨處室/全校性',
+                    title: '115學年度創校60週年校慶運動會暨園遊會',
+                    date: '2026-11-07',
+                    status: '已結案',
+                    organizer: '學務處體育組 張志豪組長',
+                    participants: 1250,
+                    target: '全校師生、家長及社區來賓約 1,250 人',
+                    location: '本校田徑場、風雨操場及中庭廣場',
+                    budget: '校慶專案經費及家長會贊助 / 85,000 元',
+                    planFileName: '115學年度校慶運動會暨園遊會實施計畫(核定版).pdf',
+                    planSummary: '一、活動目的：慶祝本校創校60週年，展現學生多元學習成果與健康活力，凝聚親師生向心力。\n二、活動內容：包含創意進場表演、大會操、趣味競賽、大隊接力決賽，以及結合環保減塑概念的班級愛心園遊會。\n三、安全維護：設立醫護站並協調交通導護志工協助周邊路口疏導。',
+                    coverUrl: createCoverSVG('sports', '創校60週年校慶運動會'),
+                    photos: [
+                        { url: createCoverSVG('sports', '各班創意進場表演'), caption: '三年級各班結合在地文化與環保素材進行創意進場，獲得全場家長熱烈掌聲。' },
+                        { url: createCoverSVG('parent', '親師生趣味競賽'), caption: '家長會與教師團隊組隊參與「同心協力」趣味競賽，現場氣氛歡樂溫馨。' }
+                    ],
+                    highlights: '1. 園遊會全面推行「自備環保餐具享折扣」，垃圾量較往年減少約 45%，獲得環保局肯定。\n2. 高年級大隊接力採用晶片計時系統，成績即時公布於螢幕，大幅提升賽事公平性與緊張感。',
+                    improvements: '1. 中午園遊會時段部分熱門攤位排隊動線重疊，造成中庭走廊略顯擁擠。\n2. 操場司令台兩側遮陽帳篷數量略顯不足，下午西曬時段長官席較為炎熱。',
+                    tips: '建議下屆於園遊會攤位規劃時，將「熟食熱飲區」與「遊戲體驗區」分流配置；另外音響無線麥克風頻率務必於前一日彩排時與外包廠商完成定頻測試。'
+                },
+                {
+                    id: 'act-2',
+                    year: '115',
+                    dept: '教務處',
+                    title: '「書香滿校園」世界閱讀日主題書展暨作家有約',
+                    date: '2026-10-15',
+                    status: '已結案',
+                    organizer: '教務處設備組 陳怡君老師',
+                    participants: 480,
+                    target: '全校三至六年級學生共 16 班（約 480 人）',
+                    location: '本校圖書館、演藝廳',
+                    budget: '教育部充實圖書館藏及閱讀推廣計畫 / 24,000 元',
+                    planFileName: '115學年度閱讀推廣週暨作家有約實施計畫.docx',
+                    planSummary: '一、配合雙閱讀素養政策，辦理為期兩週的「SDGs 永續發展」主題書展。\n二、邀請知名兒童文學作家蒞校分享創作歷程，並於講座前兩週由各班導師帶領共讀作家代表作，培養學生提問與思辨能力。',
+                    coverUrl: createCoverSVG('reading', '世界閱讀日主題書展'),
+                    photos: [
+                        { url: createCoverSVG('reading', '圖書館主題書展專區'), caption: '圖書志工媽媽協助佈置主題書展區，下課時間吸引大批學生前來借閱集點。' }
+                    ],
+                    highlights: '學生在「作家有約」QA時間提問非常踴躍，顯示班級事前導讀成效極佳；活動期間全校圖書借閱量較平日成長 2.3 倍。',
+                    improvements: '低年級學生因識字量有限，對部分高年級推薦書單較難上手，未來書展應更明確區分「低、中、高年級適讀書區」。',
+                    tips: '邀請作家之講師費與交通費請款單據需請作家當天親自簽收（含身分證字號與戶籍地址），建議提前印好空白領據夾在簽到簿中。'
+                },
+                {
+                    id: 'act-3',
+                    year: '115',
+                    dept: '學務處',
+                    title: '國家防災日全校地震避難掩護暨疏散演練',
+                    date: '2026-09-21',
+                    status: '已結案',
+                    organizer: '學務處生教組 王建民組長',
+                    participants: 680,
+                    target: '全校教職員工生（含幼兒園）約 680 人',
+                    location: '各班教室及中央大操場集結區',
+                    budget: '校內安全維護業務費 / 3,500 元',
+                    planFileName: '115學年度第1學期複合式防災演練計畫.pdf',
+                    planSummary: '一、落實「趴下、掩護、穩住」抗震保命三步驟。\n二、模擬強震發生後引發實驗室小型火警之複合式災害應變，訓練緊急救護組、搶救組與避難引導組之橫向聯繫與清點人數效率。',
+                    coverUrl: createCoverSVG('safety', '全校地震避難疏散演練'),
+                    photos: [
+                        { url: createCoverSVG('safety', '操場集結與人數清點'), caption: '全校師生於地震警報響起後 3 分 15 秒內全數安全疏散至操場指定集結點完成清點。' }
+                    ],
+                    highlights: '全校疏散時間較上學期縮短 25 秒，且所有學生皆能確實使用防災頭套保護頭部，秩序井然不推擠。',
+                    improvements: '科任教室（如音樂教室、電腦教室）上課的班級，在疏散路線交會處容易與原班級動線重疊，需再微調下樓梯次。',
+                    tips: '演練前三天務必請總務處測試全校廣播系統及緊急發電機，確保停電情境下警報聲仍能清晰傳達至頂樓教室。'
+                },
+                {
+                    id: 'act-4',
+                    year: '115',
+                    dept: '輔導室',
+                    title: '「陪伴孩子走過數位時代」親職教育專題講座',
+                    date: '2026-10-24',
+                    status: '進行中',
+                    organizer: '輔導室輔導組 林佳樺老師',
+                    participants: 135,
+                    target: '本校學生家長及社區民眾約 135 人',
+                    location: '本校視聽教室',
+                    budget: '家庭教育推展補助經費 / 8,000 元',
+                    planFileName: '115-1親職教育講座計畫書.pdf',
+                    planSummary: '針對國小中高年級家長普遍關心的「3C手機沉迷」與「網路交友安全」議題，邀請臨床心理師分享正向溝通技巧，協助家長建立健康的家庭數位公約。',
+                    coverUrl: createCoverSVG('parent', '親職教育專題講座'),
+                    photos: [
+                        { url: createCoverSVG('parent', '視聽教室講座實況'), caption: '週六上午家長出席踴躍，講者透過情境演練帶領家長練習非暴力溝通。' }
+                    ],
+                    highlights: '提供「免費臨時托育服務」（由愛心志工於圖書館陪伴隨行孩童閱讀），大幅提高雙薪家庭父母的參與意願。',
+                    improvements: '目前活動剛結束，問卷統計與經費核銷尚在進行中；部分家長反映希望下次能增加分組討論時間。',
+                    tips: '週六辦理活動需提前一週向總務處申請開啟視聽教室空調與大門保全解除設定。'
+                },
+                {
+                    id: 'act-5',
+                    year: '114',
+                    dept: '總務處',
+                    title: '綠色校園生態池維護暨環境教育戶外教學',
+                    date: '2026-05-14',
+                    status: '已結案',
+                    organizer: '總務處事務組 黃俊傑組長',
+                    participants: 160,
+                    target: '四年級全體師生共 5 班（160 人）',
+                    location: '校園生態水生植物池及鄰近濕地公園',
+                    budget: '環境教育推廣經費 / 18,500 元',
+                    planFileName: '114學年度校園生態教育暨戶外教學計畫.pdf',
+                    planSummary: '結合自然科學領域課程，帶領四年級學生認識校園水生植物與外來種移除工作，並前往濕地公園進行水質檢測實作體驗。',
+                    coverUrl: createCoverSVG('eco', '綠色校園生態戶外教學'),
+                    photos: [
+                        { url: createCoverSVG('eco', '生態池水生植物觀察'), caption: '學生在生態導覽員帶領下，使用放大鏡觀察水生昆蟲與原生種水草。' }
+                    ],
+                    highlights: '結合總務處日常校園維護與教學課程，讓學生從「自己動手清除福壽螺」中建立愛護校園環境的責任感。',
+                    improvements: '戶外活動蚊蟲較多，雖有提醒攜帶防蚊液，仍有少數學生被叮咬，下次出發前應由保健室統一準備防蚊用品備用。',
+                    tips: '遊覽車租賃契約需於出發前兩週完成驗車資料核對（含駕照、行照、保險單影本），並於出發當天早上由學務處協助執行逃生演練。'
+                }
+            ];
+        }
+
+        // 狀態管理變數
+        let activitiesData = [];
+        let currentDept = '全部';
+        let currentYear = '115';
+        let currentStatus = 'all';
+        let currentSearch = '';
+        let currentViewMode = 'grid'; // 'grid' | 'timeline'
+        let isStatsPanelOpen = true;
+        let currentViewingId = null;
+        let pendingDeleteId = null;
+        let tempFormPhotos = [];
+
+        const DEPARTMENTS = ['教務處', '學務處', '輔導室', '總務處', '跨處室/全校性'];
+        const STORAGE_KEY = 'campus_archive_activities_v1';
+
+        // 初始化頁面
+        window.onload = function () {
+            loadActivitiesFromStorage();
+            lucide.createIcons();
+            setupEventListeners();
+            renderAll();
+        };
+
+        // 載入 localStorage 資料
+        function loadActivitiesFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        activitiesData = parsed;
+                        return;
+                    }
+                }
+                activitiesData = getDefaultDemoActivities();
+                saveActivitiesToStorage();
+            } catch (e) {
+                console.warn('讀取本地儲存資料失敗，使用預設範例資料:', e);
+                activitiesData = getDefaultDemoActivities();
+            }
+        }
+
+        // 儲存至 localStorage（包含容量超限保護提示）
+        function saveActivitiesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(activitiesData));
+                return true;
+            } catch (e) {
+                console.error('寫入本地儲存失敗（可能超出瀏覽器容量限制）:', e);
+                showToast('提醒：瀏覽器儲存空間已滿，建議立即匯出 JSON 備份或減少高解析度照片數量！', 'warning');
+                return false;
+            }
+        }
+
+        // 設定事件監聽器
+        function setupEventListeners() {
+            // 學年度篩選
+            document.getElementById('year-filter').addEventListener('change', (e) => {
+                currentYear = e.target.value;
+                renderAll();
+            });
+
+            // 辦理狀態篩選
+            document.getElementById('status-filter').addEventListener('change', (e) => {
+                currentStatus = e.target.value;
+                renderAll();
+            });
+
+            // 關鍵字即時搜尋（支援標題、承辦人、處室、計畫摘要、檢討亮點等內容）
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                currentSearch = e.target.value.trim().toLowerCase();
+                const clearBtn = document.getElementById('clear-search-btn');
+                if (currentSearch) {
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    clearBtn.classList.add('hidden');
+                }
+                renderAll();
+            });
+
+            // 處室分類頁籤點擊
+            document.querySelectorAll('.dept-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentDept = btn.getAttribute('data-dept');
+                    updateDeptTabsUI();
+                    renderAll();
+                });
+            });
+
+            // 點擊頁面其他處關閉資料備份下拉選單
+            document.addEventListener('click', (e) => {
+                const wrapper = document.getElementById('data-menu-wrapper');
+                const dropdown = document.getElementById('data-menu-dropdown');
+                if (wrapper && dropdown && !wrapper.contains(e.target)) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+        }
+
+        // 清除搜尋框
+        function clearSearchInput() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            currentSearch = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderAll();
+        }
+
+        // 切換處室頁籤樣式
+        function updateDeptTabsUI() {
+            document.querySelectorAll('.dept-tab').forEach(b => {
+                const dept = b.getAttribute('data-dept');
+                const badge = document.getElementById(`badge-dept-${dept}`);
+                if (dept === currentDept) {
+                    b.classList.add('active', 'bg-morandi-600', 'text-white', 'shadow-sm');
+                    b.classList.remove('bg-white', 'text-gray-600', 'border', 'border-morandi-200');
+                    if (badge) {
+                        badge.className = 'px-1.5 py-0.5 text-[11px] rounded-full bg-white/20 text-white font-bold';
+                    }
+                } else {
+                    b.classList.remove('active', 'bg-morandi-600', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-white', 'text-gray-600', 'border', 'border-morandi-200');
+                    if (badge) {
+                        badge.className = 'px-1.5 py-0.5 text-[11px] rounded-full bg-morandi-100 text-morandi-800 font-semibold';
+                    }
+                }
+            });
+        }
+
+        // 基礎篩選（不含處室，用於計算各處室頁籤徽章與統計進度條）
+        function getBaseFilteredActivities() {
+            return activitiesData.filter(item => {
+                const matchYear = currentYear === 'all' || item.year === currentYear;
+                const matchStatus = currentStatus === 'all' || item.status === currentStatus;
+                const matchSearch = !currentSearch || 
+                    (item.title && item.title.toLowerCase().includes(currentSearch)) || 
+                    (item.organizer && item.organizer.toLowerCase().includes(currentSearch)) ||
+                    (item.dept && item.dept.toLowerCase().includes(currentSearch)) ||
+                    (item.planSummary && item.planSummary.toLowerCase().includes(currentSearch)) ||
+                    (item.highlights && item.highlights.toLowerCase().includes(currentSearch)) ||
+                    (item.tips && item.tips.toLowerCase().includes(currentSearch));
+                return matchYear && matchStatus && matchSearch;
+            });
+        }
+
+        // 完整篩選資料邏輯（含處室）
+        function getFilteredActivities() {
+            const baseList = getBaseFilteredActivities();
+            if (currentDept === '全部') return baseList;
+            return baseList.filter(item => item.dept === currentDept);
+        }
+
+        // 重設所有篩選條件
+        function resetFilters() {
+            currentDept = '全部';
+            currentYear = 'all';
+            currentStatus = 'all';
+            currentSearch = '';
+            document.getElementById('year-filter').value = 'all';
+            document.getElementById('status-filter').value = 'all';
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            updateDeptTabsUI();
+            renderAll();
+        }
+
+        // 收合 / 展開處室成果分布進度條面板
+        function toggleDeptStatsPanel() {
+            isStatsPanelOpen = !isStatsPanelOpen;
+            const body = document.getElementById('dept-stats-panel-body');
+            const toggleText = document.getElementById('stats-panel-toggle-text');
+            const chevron = document.getElementById('stats-panel-chevron');
+
+            if (isStatsPanelOpen) {
+                body.classList.remove('hidden');
+                toggleText.textContent = '收合面板';
+                chevron.style.transform = 'rotate(0deg)';
+            } else {
+                body.classList.add('hidden');
+                toggleText.textContent = '展開統計';
+                chevron.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // 切換檢視模式（卡片網格 / 時間軸清單）
+        function setViewMode(mode) {
+            currentViewMode = mode;
+            const gridBtn = document.getElementById('view-btn-grid');
+            const timelineBtn = document.getElementById('view-btn-timeline');
+
+            if (mode === 'grid') {
+                gridBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-morandi-600 text-white flex items-center gap-1.5 transition cursor-pointer';
+                timelineBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:text-morandi-800 flex items-center gap-1.5 transition cursor-pointer';
+            } else {
+                timelineBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-morandi-600 text-white flex items-center gap-1.5 transition cursor-pointer';
+                gridBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:text-morandi-800 flex items-center gap-1.5 transition cursor-pointer';
+            }
+            renderAll();
+        }
+
+        // 主渲染函式：更新儀表板、處室徽章、分布進度條與活動列表
+        function renderAll() {
+            const baseList = getBaseFilteredActivities();
+            const filtered = getFilteredActivities();
+
+            updateDeptBadges(baseList);
+            renderDeptProgressPanel(baseList);
+            updateDashboard(filtered);
+            renderActivitiesList(filtered);
+        }
+
+        // 更新處室分類頁籤上的動態件數徽章
+        function updateDeptBadges(baseList) {
+            const allBadge = document.getElementById('badge-dept-全部');
+            if (allBadge) allBadge.textContent = baseList.length;
+
+            DEPARTMENTS.forEach(dept => {
+                const count = baseList.filter(item => item.dept === dept).length;
+                const badge = document.getElementById(`badge-dept-${dept}`);
+                if (badge) badge.textContent = count;
+            });
+        }
+
+        // 渲染處室成果分布進度條面板
+        function renderDeptProgressPanel(baseList) {
+            const container = document.getElementById('dept-progress-grid');
+            const totalCount = baseList.length;
+
+            const deptColors = {
+                '教務處': { bar: 'bg-amber-500', text: 'text-amber-700', bg: 'bg-amber-50/70', border: 'border-amber-100' },
+                '學務處': { bar: 'bg-blue-500', text: 'text-blue-700', bg: 'bg-blue-50/70', border: 'border-blue-100' },
+                '輔導室': { bar: 'bg-rose-500', text: 'text-rose-700', bg: 'bg-rose-50/70', border: 'border-rose-100' },
+                '總務處': { bar: 'bg-teal-500', text: 'text-teal-700', bg: 'bg-teal-50/70', border: 'border-teal-100' },
+                '跨處室/全校性': { bar: 'bg-purple-500', text: 'text-purple-700', bg: 'bg-purple-50/70', border: 'border-purple-100' }
+            };
+
+            container.innerHTML = DEPARTMENTS.map(dept => {
+                const deptItems = baseList.filter(a => a.dept === dept);
+                const count = deptItems.length;
+                const completedCount = deptItems.filter(a => a.status === '已結案').length;
+                const sharePercent = totalCount > 0 ? Math.round((count / totalCount) * 100) : 0;
+                const completionRate = count > 0 ? Math.round((completedCount / count) * 100) : 0;
+                const style = deptColors[dept];
+                const isSelected = currentDept === dept;
+
+                return `
+                <div onclick="selectDeptFromStats('${dept}')" 
+                     class="p-3.5 rounded-xl border ${isSelected ? 'ring-2 ring-morandi-500 border-morandi-400 bg-morandi-50/50' : `${style.border} ${style.bg}`} hover:shadow-xs transition cursor-pointer">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold ${style.text}">${dept}</span>
+                        <span class="text-xs font-bold text-gray-800">${count} <span class="text-[11px] font-normal text-gray-500">件 (${sharePercent}%)</span></span>
+                    </div>
+                    <!-- 件數佔比進度條 -->
+                    <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-gray-200/60 mb-2">
+                        <div class="h-full ${style.bar} rounded-full transition-all duration-300" style="width: ${sharePercent}%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-gray-500">
+                        <span>已結案：${completedCount}/${count}</span>
+                        <span class="font-semibold ${completionRate === 100 && count > 0 ? 'text-emerald-600' : 'text-gray-600'}">結案率 ${completionRate}%</span>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // 點擊統計卡片快速切換該處室篩選
+        function selectDeptFromStats(dept) {
+            currentDept = (currentDept === dept) ? '全部' : dept;
+            updateDeptTabsUI();
+            renderAll();
+        }
+
+        // 更新儀表板數字
+        function updateDashboard(list) {
+            document.getElementById('stat-total').textContent = list.length;
+            document.getElementById('stat-plans').textContent = list.filter(a => a.planFileName).length;
+            document.getElementById('stat-completed').textContent = list.filter(a => a.status === '已結案').length;
+            const totalParticipants = list.reduce((sum, a) => sum + (Number(a.participants) || 0), 0);
+            document.getElementById('stat-participants').textContent = totalParticipants.toLocaleString();
+        }
+
+        // 取得處室對應的標籤樣式
+        function getDeptBadgeStyle(dept) {
+            const map = {
+                '教務處': 'bg-amber-100 text-amber-800 border-amber-200',
+                '學務處': 'bg-blue-100 text-blue-800 border-blue-200',
+                '輔導室': 'bg-rose-100 text-rose-800 border-rose-200',
+                '總務處': 'bg-teal-100 text-teal-800 border-teal-200',
+                '跨處室/全校性': 'bg-purple-100 text-purple-800 border-purple-200'
+            };
+            return map[dept] || 'bg-gray-100 text-gray-800 border-gray-200';
+        }
+
+        // 取得狀態對應徽章
+        function getStatusBadge(status) {
+            if (status === '已結案') {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>已結案
+                </span>`;
+            } else if (status === '進行中') {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>進行中
+                </span>`;
+            } else {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>計畫核定
+                </span>`;
+            }
+        }
+
+        // 渲染活動列表（自動依據 Grid 或 Timeline 模式切換）
+        function renderActivitiesList(list) {
+            const grid = document.getElementById('activities-grid');
+            const timeline = document.getElementById('activities-timeline');
+            const emptyState = document.getElementById('empty-state');
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                timeline.innerHTML = '';
+                grid.classList.add('hidden');
+                timeline.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            if (currentViewMode === 'grid') {
+                timeline.classList.add('hidden');
+                grid.classList.remove('hidden');
+                renderGridCards(list, grid);
+            } else {
+                grid.classList.add('hidden');
+                timeline.classList.remove('hidden');
+                renderTimelineList(list, timeline);
+            }
+
+            lucide.createIcons();
+        }
+
+        // 渲染卡片網格
+        function renderGridCards(list, container) {
+            container.innerHTML = list.map(item => {
+                const coverSrc = (item.photos && item.photos.length > 0) ? item.photos[0].url : item.coverUrl;
+                const photoCount = item.photos ? item.photos.length : 0;
+                const hasReview = Boolean(item.highlights || item.improvements || item.tips);
+
+                return `
+                <article onclick="openDetailModal('${item.id}')" class="group bg-white rounded-2xl border border-morandi-200/80 shadow-sm hover:shadow-md hover:border-morandi-400 transition-all duration-200 flex flex-col overflow-hidden cursor-pointer">
+                    <!-- 封面縮圖區 -->
+                    <div class="relative h-44 bg-morandi-50 overflow-hidden">
+                        <img src="${coverSrc}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/95 text-morandi-900 shadow-sm backdrop-blur-xs">
+                                ${item.year}學年度
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${getDeptBadgeStyle(item.dept)} shadow-xs">
+                                ${item.dept}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 卡片內容區 -->
+                    <div class="p-5 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-xs text-gray-500 flex items-center gap-1">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-morandi-500"></i>
+                                    ${item.date}
+                                </span>
+                                ${getStatusBadge(item.status)}
+                            </div>
+
+                            <h3 class="text-base font-bold text-gray-900 group-hover:text-morandi-700 transition line-clamp-2 mb-2 leading-snug">
+                                ${item.title}
+                            </h3>
+
+                            <p class="text-xs text-gray-500 flex items-center gap-1.5 mb-4">
+                                <i data-lucide="user-check" class="w-3.5 h-3.5 text-gray-400"></i>
+                                <span>承辦：${item.organizer}</span>
+                            </p>
+                        </div>
+
+                        <!-- 快速檢視指標列 -->
+                        <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-3 text-gray-600">
+                                <span class="flex items-center gap-1" title="已上傳活動計畫">
+                                    <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-blue-600"></i>
+                                    計畫
+                                </span>
+                                <span class="flex items-center gap-1" title="成果照片數量">
+                                    <i data-lucide="image" class="w-3.5 h-3.5 text-amber-600"></i>
+                                    ${photoCount} 張
+                                </span>
+                                <span class="flex items-center gap-1 ${hasReview ? 'text-emerald-700 font-medium' : 'text-gray-400'}" title="檢討與傳承報告">
+                                    <i data-lucide="message-square-check" class="w-3.5 h-3.5 ${hasReview ? 'text-emerald-600' : 'text-gray-400'}"></i>
+                                    ${hasReview ? '含檢討' : '待補檢討'}
+                                </span>
+                            </div>
+
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="event.stopPropagation(); openDeleteModal('${item.id}')" 
+                                        class="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" 
+                                        title="刪除此活動檔案">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <span class="text-morandi-600 font-semibold group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
+                                    檢視檔案 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // 渲染時間軸清單模式（依辦理日期新到舊排序）
+        function renderTimelineList(list, container) {
+            const sortedList = [...list].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            container.innerHTML = `
+                <div class="relative pl-6 sm:pl-8 border-l-2 border-morandi-300 space-y-5">
+                    ${sortedList.map(item => {
+                        const coverSrc = (item.photos && item.photos.length > 0) ? item.photos[0].url : item.coverUrl;
+                        const photoCount = item.photos ? item.photos.length : 0;
+                        const hasReview = Boolean(item.highlights || item.improvements || item.tips);
+
+                        return `
+                        <div onclick="openDetailModal('${item.id}')" class="relative group bg-white rounded-2xl border border-morandi-200/80 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-morandi-400 transition cursor-pointer">
+                            <!-- 時間軸節點圓點 -->
+                            <div class="absolute -left-[33px] sm:-left-[41px] top-6 w-4 h-4 rounded-full bg-morandi-600 border-4 border-warm-50 shadow-xs group-hover:scale-125 transition-transform"></div>
+
+                            <div class="flex flex-col sm:flex-row gap-4">
+                                <!-- 縮圖 -->
+                                <div class="w-full sm:w-40 h-32 sm:h-28 rounded-xl overflow-hidden bg-morandi-50 flex-shrink-0 border border-morandi-100">
+                                    <img src="${coverSrc}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                </div>
+
+                                <!-- 資訊內容 -->
+                                <div class="flex-grow min-w-0 flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <span class="text-xs font-bold text-morandi-700 bg-morandi-50 px-2.5 py-0.5 rounded-lg border border-morandi-200 flex items-center gap-1">
+                                                    <i data-lucide="calendar" class="w-3 h-3"></i>
+                                                    ${item.date}
+                                                </span>
+                                                <span class="px-2 py-0.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700">
+                                                    ${item.year}學年度
+                                                </span>
+                                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold border ${getDeptBadgeStyle(item.dept)}">
+                                                    ${item.dept}
+                                                </span>
+                                            </div>
+                                            ${getStatusBadge(item.status)}
+                                        </div>
+
+                                        <h3 class="text-base font-bold text-gray-900 group-hover:text-morandi-700 transition mb-1 line-clamp-1">
+                                            ${item.title}
+                                        </h3>
+
+                                        <p class="text-xs text-gray-500 line-clamp-1 mb-2">
+                                            ${item.planSummary}
+                                        </p>
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-gray-100 text-xs">
+                                        <div class="flex flex-wrap items-center gap-3 text-gray-500">
+                                            <span class="flex items-center gap-1">
+                                                <i data-lucide="user-check" class="w-3.5 h-3.5 text-gray-400"></i>
+                                                ${item.organizer}
+                                            </span>
+                                            <span class="flex items-center gap-1">
+                                                <i data-lucide="users" class="w-3.5 h-3.5 text-amber-500"></i>
+                                                ${(Number(item.participants) || 0).toLocaleString()} 人次
+                                            </span>
+                                            <span class="flex items-center gap-1">
+                                                <i data-lucide="image" class="w-3.5 h-3.5 text-blue-500"></i>
+                                                ${photoCount} 張照片
+                                            </span>
+                                            <span class="flex items-center gap-1 ${hasReview ? 'text-emerald-700 font-medium' : 'text-gray-400'}">
+                                                <i data-lucide="message-square-check" class="w-3.5 h-3.5"></i>
+                                                ${hasReview ? '含檢討傳承' : '待補檢討'}
+                                            </span>
+                                        </div>
+
+                                        <div class="flex items-center gap-1.5 ml-auto">
+                                            <button type="button" onclick="event.stopPropagation(); openDeleteModal('${item.id}')" 
+                                                    class="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" 
+                                                    title="刪除此活動檔案">
+                                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                            <span class="text-morandi-600 font-semibold flex items-center gap-0.5">
+                                                開啟檔案 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // JSON 備份匯出 / 匯入還原 / 示範資料恢復
+        // ==========================================
+        function toggleDataMenu() {
+            const dropdown = document.getElementById('data-menu-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        function exportBackupJSON() {
+            document.getElementById('data-menu-dropdown').classList.add('hidden');
+            try {
+                const payload = {
+                    appName: '校園活動檔案館',
+                    version: '2.0',
+                    exportedAt: new Date().toISOString(),
+                    totalRecords: activitiesData.length,
+                    activities: activitiesData
+                };
+                const dataStr = JSON.stringify(payload, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                
+                const dateTag = new Date().toISOString().split('T')[0];
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `校園活動檔案館備份_${dateTag}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                showToast(`已成功匯出 ${activitiesData.length} 筆活動備份檔案！`);
+            } catch (err) {
+                console.error('匯出 JSON 失敗:', err);
+                showToast('匯出備份失敗，請稍後再試。', 'warning');
+            }
+        }
+
+        function importBackupJSON(input) {
+            document.getElementById('data-menu-dropdown').classList.add('hidden');
+            const file = input.files && input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const importedList = Array.isArray(parsed) ? parsed : parsed.activities;
+
+                    if (!Array.isArray(importedList)) {
+                        throw new Error('JSON 格式不符');
+                    }
+
+                    // 驗證每筆資料基本欄位並與現有資料智能合併（依據 ID 去重更新）
+                    let addedCount = 0;
+                    let updatedCount = 0;
+
+                    importedList.forEach(item => {
+                        if (!item || !item.title || !item.dept) return;
+                        const recordId = item.id || ('act-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+                        const normalizedItem = {
+                            ...item,
+                            id: recordId,
+                            year: String(item.year || '115'),
+                            status: item.status || '已結案',
+                            participants: Number(item.participants) || 0,
+                            photos: Array.isArray(item.photos) ? item.photos : []
+                        };
+
+                        const existingIdx = activitiesData.findIndex(a => a.id === recordId);
+                        if (existingIdx !== -1) {
+                            activitiesData[existingIdx] = normalizedItem;
+                            updatedCount++;
+                        } else {
+                            activitiesData.unshift(normalizedItem);
+                            addedCount++;
+                        }
+                    });
+
+                    saveActivitiesToStorage();
+                    currentYear = 'all';
+                    document.getElementById('year-filter').value = 'all';
+                    renderAll();
+                    showToast(`匯入完成！新增 ${addedCount} 筆、更新 ${updatedCount} 筆活動檔案。`);
+                } catch (err) {
+                    console.error('匯入 JSON 解析失敗:', err);
+                    showToast('匯入失敗：請確認選擇的是正確的「校園活動檔案館」JSON 備份檔。', 'warning');
+                } finally {
+                    input.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function openRestoreDemoModal() {
+            document.getElementById('data-menu-dropdown').classList.add('hidden');
+            document.getElementById('restore-demo-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeRestoreDemoModal() {
+            document.getElementById('restore-demo-modal').classList.add('hidden');
+        }
+
+        function executeRestoreDemo(mode) {
+            const demos = getDefaultDemoActivities();
+            if (mode === 'overwrite') {
+                activitiesData = demos;
+                showToast('已重設並載入 5 筆各處室示範範例！');
+            } else {
+                let mergedCount = 0;
+                demos.forEach(demo => {
+                    if (!activitiesData.some(a => a.id === demo.id)) {
+                        activitiesData.push(demo);
+                        mergedCount++;
+                    }
+                });
+                showToast(mergedCount > 0 ? `已合併加入 ${mergedCount} 筆示範範例！` : '所有示範範例皆已存在於列表中。');
+            }
+
+            saveActivitiesToStorage();
+            closeRestoreDemoModal();
+            currentYear = 'all';
+            document.getElementById('year-filter').value = 'all';
+            renderAll();
+        }
+
+        // ==========================================
+        // 檢視完整檔案 Modal 控制
+        // ==========================================
+        function openDetailModal(id) {
+            const item = activitiesData.find(a => a.id === id);
+            if (!item) return;
+
+            currentViewingId = id;
+
+            // 填入標題與基本資料
+            document.getElementById('detail-year-badge').textContent = `${item.year}學年度`;
+            const deptBadge = document.getElementById('detail-dept-badge');
+            deptBadge.textContent = item.dept;
+            deptBadge.className = `px-2.5 py-0.5 rounded-md text-xs font-semibold border ${getDeptBadgeStyle(item.dept)}`;
+            
+            document.getElementById('detail-status-badge').outerHTML = `<span id="detail-status-badge">${getStatusBadge(item.status)}</span>`;
+            document.getElementById('detail-title').textContent = item.title;
+            document.getElementById('detail-meta').innerHTML = `
+                <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> 辦理日期：${item.date}</span>
+                <span class="hidden sm:inline">•</span>
+                <span class="flex items-center gap-1"><i data-lucide="user" class="w-3.5 h-3.5"></i> 承辦人：${item.organizer}</span>
+            `;
+
+            // 分頁一：計畫資料
+            document.getElementById('detail-target').textContent = item.target || `師生及家長共 ${item.participants} 人次`;
+            document.getElementById('detail-location').textContent = item.location || '本校校區';
+            document.getElementById('detail-budget').textContent = item.budget || '校內相關業務費';
+            document.getElementById('detail-plan-summary').textContent = item.planSummary || '尚無詳細計畫摘要。';
+            document.getElementById('detail-file-name').textContent = item.planFileName || `${item.title}_實施計畫書.pdf`;
+
+            // 分頁二：照片牆
+            const photos = item.photos || [];
+            document.getElementById('detail-photo-count').textContent = photos.length;
+            const photosGrid = document.getElementById('detail-photos-grid');
+            if (photos.length === 0) {
+                photosGrid.innerHTML = `<div class="col-span-2 text-center py-10 text-gray-400 text-sm">此活動尚未上傳成果照片</div>`;
+            } else {
+                photosGrid.innerHTML = photos.map((p, idx) => `
+                    <div onclick="openLightboxByIndex(${idx})" 
+                         class="bg-white rounded-xl border border-morandi-100 overflow-hidden shadow-xs hover:shadow-md transition cursor-zoom-in group">
+                        <div class="h-52 overflow-hidden bg-gray-100 relative">
+                            <img src="${p.url}" alt="成果照片 ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <div class="absolute bottom-2 right-2 bg-black/50 text-white p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition">
+                                <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div class="p-3.5">
+                            <p class="text-xs text-gray-700 leading-relaxed">${p.caption || '活動紀實影像'}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 分頁三：檢討與傳承
+            document.getElementById('detail-highlights').textContent = item.highlights || '（尚未填寫活動亮點與成效）';
+            document.getElementById('detail-improvements').textContent = item.improvements || '（尚未填寫遭遇困難與改善建議）';
+            document.getElementById('detail-tips').textContent = item.tips || '（尚未填寫給下屆承辦人的小叮嚀）';
+
+            // 預設切換至第一個頁籤
+            switchDetailTab('plan');
+            document.getElementById('detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+            currentViewingId = null;
+        }
+
+        // 下載計畫摘要文字檔（提供真實可下載檔案）
+        function downloadPlanSummaryDoc() {
+            const item = activitiesData.find(a => a.id === currentViewingId);
+            if (!item) return;
+
+            const content = [
+                `====================================================`,
+                `【${item.year}學年度 校園活動實施計畫與成果摘要表】`,
+                `====================================================`,
+                `活動名稱：${item.title}`,
+                `主辦處室：${item.dept}`,
+                `承辦人員：${item.organizer}`,
+                `辦理日期：${item.date}`,
+                `辦理狀態：${item.status}`,
+                `活動地點：${item.location || '本校校區'}`,
+                `參與對象：${item.target || `${item.participants} 人次`}`,
+                `經費概算：${item.budget || '校內相關業務費'}`,
+                `關聯原檔：${item.planFileName || '無'}`,
+                ``,
+                `一、活動目的與實施內容摘要：`,
+                `${item.planSummary || '無'}`,
+                ``,
+                `二、活動亮點與執行成效：`,
+                `${item.highlights || '尚未填寫'}`,
+                ``,
+                `三、遭遇困難與改善建議：`,
+                `${item.improvements || '尚未填寫'}`,
+                ``,
+                `四、給下一屆承辦夥伴的小叮嚀：`,
+                `${item.tips || '尚未填寫'}`,
+                `====================================================`
+            ].join('\n');
+
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${item.year}學年度_${item.title}_計畫與檢討摘要.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('已匯出計畫與檢討摘要文件！');
+        }
+
+        // ==========================================
+        // 安全防呆刪除功能邏輯
+        // ==========================================
+        function openDeleteModal(id) {
+            const item = activitiesData.find(a => a.id === id);
+            if (!item) return;
+
+            pendingDeleteId = id;
+            document.getElementById('delete-target-title').textContent = item.title;
+            
+            const deptEl = document.getElementById('delete-target-dept');
+            deptEl.textContent = `${item.year}學年度 · ${item.dept}`;
+            deptEl.className = `px-2 py-0.5 rounded-md text-xs font-semibold border ${getDeptBadgeStyle(item.dept)}`;
+            
+            document.getElementById('delete-target-status').outerHTML = `<span id="delete-target-status">${getStatusBadge(item.status)}</span>`;
+
+            document.getElementById('delete-confirm-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function requestDeleteCurrentActivity() {
+            if (!currentViewingId) return;
+            openDeleteModal(currentViewingId);
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('delete-confirm-modal').classList.add('hidden');
+            pendingDeleteId = null;
+        }
+
+        function confirmDeleteActivity() {
+            if (!pendingDeleteId) return;
+
+            const targetIndex = activitiesData.findIndex(a => a.id === pendingDeleteId);
+            if (targetIndex === -1) {
+                closeDeleteModal();
+                return;
+            }
+
+            const deletedTitle = activitiesData[targetIndex].title;
+            const deletedId = pendingDeleteId;
+
+            activitiesData.splice(targetIndex, 1);
+            saveActivitiesToStorage();
+
+            closeDeleteModal();
+
+            if (currentViewingId === deletedId) {
+                closeDetailModal();
+            }
+
+            renderAll();
+            showToast(`已成功刪除《${deletedTitle}》`);
+        }
+
+        function switchDetailTab(tabName) {
+            document.querySelectorAll('.detail-tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.detail-tab-btn').forEach(btn => {
+                btn.classList.remove('border-morandi-600', 'text-morandi-700', 'font-semibold');
+                btn.classList.add('border-transparent', 'text-gray-500', 'font-medium');
+            });
+
+            document.getElementById(`tab-content-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.remove('border-transparent', 'text-gray-500', 'font-medium');
+            activeBtn.classList.add('border-morandi-600', 'text-morandi-700', 'font-semibold');
+        }
+
+        // 燈箱檢視放大圖片（透過索引讀取避免字元跳脫問題）
+        function openLightboxByIndex(idx) {
+            const item = activitiesData.find(a => a.id === currentViewingId);
+            if (!item || !item.photos || !item.photos[idx]) return;
+            const photo = item.photos[idx];
+            document.getElementById('lightbox-img').src = photo.url;
+            document.getElementById('lightbox-caption').textContent = photo.caption || '活動成果照片';
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox-modal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 匯出 A4 成果報告 (列印友善排版)
+        // ==========================================
+        function printA4Report() {
+            const item = activitiesData.find(a => a.id === currentViewingId);
+            if (!item) return;
+
+            const printArea = document.getElementById('print-report-area');
+            const photosHtml = (item.photos || []).slice(0, 4).map(p => `
+                <div style="border: 1px solid #ccc; padding: 8px; border-radius: 6px; text-align: center; break-inside: avoid;">
+                    <img src="${p.url}" style="width: 100%; height: 165px; object-fit: cover; margin-bottom: 6px; border-radius: 4px;">
+                    <p style="font-size: 12px; color: #333; margin: 0;">${p.caption || '活動紀實'}</p>
+                </div>
+            `).join('');
+
+            printArea.innerHTML = `
+                <div style="font-family: 'Noto Sans TC', sans-serif; max-width: 800px; margin: 0 auto; line-height: 1.55;">
+                    <div style="text-align: center; border-bottom: 2px solid #2B3B38; padding-bottom: 10px; margin-bottom: 16px;">
+                        <h1 style="font-size: 21px; font-weight: bold; margin: 0 0 6px 0;">${item.year}學年度 校園活動成果暨檢討報告表</h1>
+                        <p style="font-size: 12.5px; color: #444; margin: 0;">主辦處室：${item.dept} ｜ 承辦人員：${item.organizer} ｜ 列印日期：${new Date().toLocaleDateString('zh-TW')}</p>
+                    </div>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 13px;">
+                        <tr>
+                            <th style="border: 1px solid #888; background: #f3f4f6; padding: 7px 9px; width: 17%; text-align: left;">活動名稱</th>
+                            <td style="border: 1px solid #888; padding: 7px 9px;" colspan="3"><strong>${item.title}</strong></td>
+                        </tr>
+                        <tr>
+                            <th style="border: 1px solid #888; background: #f3f4f6; padding: 7px 9px; text-align: left;">辦理日期</th>
+                            <td style="border: 1px solid #888; padding: 7px 9px; width: 33%;">${item.date}（${item.status}）</td>
+                            <th style="border: 1px solid #888; background: #f3f4f6; padding: 7px 9px; width: 17%; text-align: left;">參與人次</th>
+                            <td style="border: 1px solid #888; padding: 7px 9px;">${(Number(item.participants) || 0).toLocaleString()} 人次</td>
+                        </tr>
+                        <tr>
+                            <th style="border: 1px solid #888; background: #f3f4f6; padding: 7px 9px; text-align: left;">活動地點</th>
+                            <td style="border: 1px solid #888; padding: 7px 9px;">${item.location || '本校校區'}</td>
+                            <th style="border: 1px solid #888; background: #f3f4f6; padding: 7px 9px; text-align: left;">經費概算</th>
+                            <td style="border: 1px solid #888; padding: 7px 9px;">${item.budget || '校內業務費'}</td>
+                        </tr>
+                        <tr>
+                            <th style="border: 1px solid #888; background: #f3f4f6; padding: 7px 9px; text-align: left;">計畫摘要</th>
+                            <td style="border: 1px solid #888; padding: 7px 9px; white-space: pre-line;" colspan="3">${item.planSummary}</td>
+                        </tr>
+                        <tr>
+                            <th style="border: 1px solid #888; background: #f3f4f6; padding: 7px 9px; text-align: left;">亮點與成效</th>
+                            <td style="border: 1px solid #888; padding: 7px 9px; white-space: pre-line;" colspan="3">${item.highlights || '無'}</td>
+                        </tr>
+                        <tr>
+                            <th style="border: 1px solid #888; background: #f3f4f6; padding: 7px 9px; text-align: left;">檢討與建議</th>
+                            <td style="border: 1px solid #888; padding: 7px 9px; white-space: pre-line;" colspan="3">${item.improvements || '無'}</td>
+                        </tr>
+                        <tr>
+                            <th style="border: 1px solid #888; background: #f3f4f6; padding: 7px 9px; text-align: left;">下屆小叮嚀</th>
+                            <td style="border: 1px solid #888; padding: 7px 9px; white-space: pre-line;" colspan="3">${item.tips || '無'}</td>
+                        </tr>
+                    </table>
+
+                    ${photosHtml ? `
+                        <h3 style="font-size: 14.5px; font-weight: bold; margin: 0 0 8px 0;">活動成果影像紀實</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px;">
+                            ${photosHtml}
+                        </div>
+                    ` : ''}
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-top: 32px; font-size: 13px; text-align: center; break-inside: avoid;">
+                        <div style="border-top: 1px solid #555; padding-top: 6px;">承辦人核章</div>
+                        <div style="border-top: 1px solid #555; padding-top: 6px;">處室主任核章</div>
+                        <div style="border-top: 1px solid #555; padding-top: 6px;">校長核閱</div>
+                    </div>
+                </div>
+            `;
+
+            printArea.classList.remove('hidden');
+            window.print();
+            printArea.classList.add('hidden');
+        }
+
+        // ==========================================
+        // 新增 / 編輯活動表單 Modal 控制
+        // ==========================================
+        function openFormModal(editItem = null) {
+            const form = document.getElementById('activity-form');
+            form.reset();
+            tempFormPhotos = [];
+
+            if (editItem) {
+                document.getElementById('form-modal-title').textContent = '編輯校園活動紀錄';
+                document.getElementById('form-id').value = editItem.id;
+                document.getElementById('form-title').value = editItem.title;
+                document.getElementById('form-dept').value = editItem.dept;
+                document.getElementById('form-year').value = editItem.year;
+                document.getElementById('form-date').value = editItem.date;
+                document.getElementById('form-status').value = editItem.status;
+                document.getElementById('form-organizer').value = editItem.organizer;
+                document.getElementById('form-participants').value = editItem.participants;
+                document.getElementById('form-location').value = editItem.location || '';
+                document.getElementById('form-budget').value = editItem.budget || '';
+                document.getElementById('form-plan-summary').value = editItem.planSummary || '';
+                document.getElementById('plan-file-label').textContent = editItem.planFileName || '點擊選擇計畫書檔案';
+                document.getElementById('form-highlights').value = editItem.highlights || '';
+                document.getElementById('form-improvements').value = editItem.improvements || '';
+                document.getElementById('form-tips').value = editItem.tips || '';
+                
+                tempFormPhotos = JSON.parse(JSON.stringify(editItem.photos || []));
+            } else {
+                document.getElementById('form-modal-title').textContent = '新增校園活動紀錄';
+                document.getElementById('form-id').value = '';
+                document.getElementById('form-date').value = new Date().toISOString().split('T')[0];
+                if (currentDept !== '全部') {
+                    document.getElementById('form-dept').value = currentDept;
+                }
+                if (currentYear !== 'all') {
+                    document.getElementById('form-year').value = currentYear;
+                }
+                document.getElementById('plan-file-label').textContent = '點擊選擇計畫書檔案（PDF / Word）';
+            }
+
+            renderFormPhotosPreview();
+            document.getElementById('form-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function editCurrentActivity() {
+            const item = activitiesData.find(a => a.id === currentViewingId);
+            if (!item) return;
+            closeDetailModal();
+            openFormModal(item);
+        }
+
+        function closeFormModal() {
+            document.getElementById('form-modal').classList.add('hidden');
+        }
+
+        // 處理計畫書檔案名稱顯示
+        function handlePlanFileSelect(input) {
+            if (input.files && input.files[0]) {
+                document.getElementById('plan-file-label').textContent = `已選擇：${input.files[0].name}`;
+            }
+        }
+
+        // 圖片自動壓縮工具（限制最大邊長 1000px、JPEG 品質 0.75，避免 localStorage 容量爆滿）
+        function compressImageFile(file, maxDimension = 1000, quality = 0.75) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    const img = new Image();
+                    img.onload = function () {
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxDimension || height > maxDimension) {
+                            if (width > height) {
+                                height = Math.round((height * maxDimension) / width);
+                                width = maxDimension;
+                            } else {
+                                width = Math.round((width * maxDimension) / height);
+                                height = maxDimension;
+                            }
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, width, height);
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                        resolve(compressedDataUrl);
+                    };
+                    img.onerror = reject;
+                    img.src = event.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 處理多張成果照片上傳 (含自動壓縮與即時預覽)
+        async function handlePhotosUpload(input) {
+            if (!input.files || input.files.length === 0) return;
+
+            const files = Array.from(input.files);
+            input.value = ''; // 清空以允許重複選取
+
+            for (const file of files) {
+                try {
+                    const compressedUrl = await compressImageFile(file);
+                    tempFormPhotos.push({
+                        url: compressedUrl,
+                        caption: file.name.replace(/\.[^/.]+$/, "") // 預設以檔名作為圖說
+                    });
+                } catch (err) {
+                    console.warn('圖片壓縮失敗，改用原始讀取:', err);
+                }
+            }
+
+            renderFormPhotosPreview();
+            showToast(`已最佳化載入 ${files.length} 張成果照片！`);
+        }
+
+        // 渲染表單內的縮圖預覽與圖說輸入
+        function renderFormPhotosPreview() {
+            const container = document.getElementById('form-photos-preview');
+            const hint = document.getElementById('no-photos-hint');
+
+            if (tempFormPhotos.length === 0) {
+                container.innerHTML = '';
+                hint.classList.remove('hidden');
+                return;
+            }
+
+            hint.classList.add('hidden');
+            container.innerHTML = tempFormPhotos.map((p, idx) => `
+                <div class="border border-gray-200 rounded-xl p-2.5 bg-gray-50 flex gap-3 items-start relative">
+                    <img src="${p.url}" class="w-20 h-20 object-cover rounded-lg flex-shrink-0 border border-gray-200">
+                    <div class="flex-grow min-w-0">
+                        <label class="block text-[11px] font-semibold text-gray-500 mb-1">照片圖說 #${idx + 1}</label>
+                        <input type="text" value="${(p.caption || '').replace(/"/g, '&quot;')}" onchange="updateTempPhotoCaption(${idx}, this.value)" 
+                               placeholder="輸入照片說明..." class="w-full text-xs border border-gray-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:border-morandi-500">
+                    </div>
+                    <button type="button" onclick="removeTempPhoto(${idx})" class="text-gray-400 hover:text-red-500 p-1 cursor-pointer flex-shrink-0" title="移除此照片">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function updateTempPhotoCaption(index, val) {
+            if (tempFormPhotos[index]) {
+                tempFormPhotos[index].caption = val;
+            }
+        }
+
+        function removeTempPhoto(index) {
+            tempFormPhotos.splice(index, 1);
+            renderFormPhotosPreview();
+        }
+
+        // 送出新增或編輯表單
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('form-id').value;
+            const title = document.getElementById('form-title').value.trim();
+            const dept = document.getElementById('form-dept').value;
+            const year = document.getElementById('form-year').value;
+            const date = document.getElementById('form-date').value;
+            const status = document.getElementById('form-status').value;
+            const organizer = document.getElementById('form-organizer').value.trim();
+            const participants = Number(document.getElementById('form-participants').value) || 0;
+            const location = document.getElementById('form-location').value.trim();
+            const budget = document.getElementById('form-budget').value.trim();
+            const planSummary = document.getElementById('form-plan-summary').value.trim();
+            const highlights = document.getElementById('form-highlights').value.trim();
+            const improvements = document.getElementById('form-improvements').value.trim();
+            const tips = document.getElementById('form-tips').value.trim();
+
+            const fileInput = document.getElementById('form-plan-file');
+            let planFileName = `${year}學年度_${title}_實施計畫書.pdf`;
+            if (fileInput.files && fileInput.files[0]) {
+                planFileName = fileInput.files[0].name;
+            } else if (id) {
+                const existing = activitiesData.find(a => a.id === id);
+                if (existing) planFileName = existing.planFileName;
+            }
+
+            // 依據處室選擇對應預設插畫主題
+            const deptThemeMap = {
+                '教務處': 'reading',
+                '學務處': 'sports',
+                '輔導室': 'parent',
+                '總務處': 'eco',
+                '跨處室/全校性': 'safety'
+            };
+
+            const finalPhotos = tempFormPhotos.length > 0 
+                ? tempFormPhotos 
+                : [{ url: createCoverSVG(deptThemeMap[dept] || 'sports', title.slice(0, 12)), caption: `${title} 活動紀實` }];
+
+            if (id) {
+                // 更新既有紀錄
+                const idx = activitiesData.findIndex(a => a.id === id);
+                if (idx !== -1) {
+                    activitiesData[idx] = {
+                        ...activitiesData[idx],
+                        title, dept, year, date, status, organizer, participants,
+                        target: `校內師生及參與人員共 ${participants} 人`,
+                        location: location || '本校校區',
+                        budget: budget || '校內業務費',
+                        planSummary, planFileName,
+                        photos: finalPhotos,
+                        highlights, improvements, tips
+                    };
+                }
+                if (saveActivitiesToStorage()) {
+                    showToast('活動檔案已成功更新！');
+                }
+            } else {
+                // 新增紀錄並置頂
+                const newRecord = {
+                    id: 'act-' + Date.now(),
+                    title, dept, year, date, status, organizer, participants,
+                    target: `校內師生及參與人員共 ${participants} 人`,
+                    location: location || '本校校區',
+                    budget: budget || '校內業務費',
+                    planSummary,
+                    planFileName,
+                    coverUrl: createCoverSVG(deptThemeMap[dept] || 'sports', title.slice(0, 12)),
+                    photos: finalPhotos,
+                    highlights,
+                    improvements,
+                    tips
+                };
+                activitiesData.unshift(newRecord);
+                
+                // 自動切換篩選器以確保新紀錄可見
+                if (currentYear !== 'all' && currentYear !== year) {
+                    currentYear = year;
+                    document.getElementById('year-filter').value = year;
+                }
+                if (currentStatus !== 'all' && currentStatus !== status) {
+                    currentStatus = 'all';
+                    document.getElementById('status-filter').value = 'all';
+                }
+                if (saveActivitiesToStorage()) {
+                    showToast('新活動已成功歸檔至平台！');
+                }
+            }
+
+            closeFormModal();
+            renderAll();
+        }
+
+        // 自訂提示訊息 Toast (取代 alert)
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const iconHtml = type === 'warning'
+                ? `<i data-lucide="alert-circle" class="w-4 h-4 text-amber-400 flex-shrink-0"></i>`
+                : `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 flex-shrink-0"></i>`;
+
+            toast.className = 'bg-morandi-800 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0 max-w-md';
+            toast.innerHTML = `${iconHtml}<span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
